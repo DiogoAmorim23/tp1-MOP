@@ -1,0 +1,232 @@
+=================================================
+CLASSE TESTE BIBLIOTECA VERSÃO C
+=================================================
+
+package tp1.library;
+
+public class TesteBibliotecaC {
+
+    public static void main(String[] args) {
+        // Instanciar biblioteca
+        Biblioteca bib = new Biblioteca("Biblioteca Municipal Fernando Piteira Santos", "Amadora");
+
+        // Instanciar autores
+        Autor autor_livro = new Autor("Jose Saramago", "1922", "Portuguesa");
+        Autor autor_revista = new Autor("Gonçalo Pereira", "1986", "Brasileira");
+
+        // Instanciar livros
+        Livro livro1 = new Livro("Ensaio sobre a Cegueira", 1995, autor_livro, "123456789", "Caminho");
+
+        // Instanciar revistas
+        Revista revista1 = new Revista("National Geographic", 2023, autor_revista, 120, "Março de 2024", "0027-9358");
+
+        // Instanciar socios
+        Socio socio1 = new Socio("Bruna Amorim", "2007", 2305, 123456789, "True");
+
+        // Instanciar funcionários
+        Funcionario fun1 = new Funcionario("Carlos Costa", "1980", 10, "Ação e aventura");
+
+        // Instanciar empréstimos
+        Emprestimo emp1 = new Emprestimo(socio1, livro1, "01-03-2026", "15-03-2026");
+
+        // adicionar à classe Biblioteca
+        bib.adicionarLivro(livro1);
+        bib.adicionarRevista(revista1);
+        bib.adicionarAutor(autor_livro);
+        bib.adicionarAutor(autor_revista);
+        bib.adicionarSocio(socio1);
+        bib.adicionarFuncionario(fun1);
+        bib.adicionarEmprestimo(emp1);
+
+        // Apresentar na consola as instâncias
+        System.out.println("=== BIBLIOTECA ===");
+        System.out.println(bib);
+
+        System.out.println("\n=== OBRAS ===");
+        bib.listarLivros();
+        bib.listarRevistas();
+
+        System.out.println("\n=== AUTORES ===");
+        bib.listarAutores();
+
+        System.out.println("\n=== FUNCIONÁRIOS ===");
+        bib.listarFuncionarios();
+
+        System.out.println("\n=== SOCIOS ===");
+        bib.listarSocios();
+
+        System.out.println("\n=== OBRAS REQUISITADAS ===");
+        for (Obra o : bib.obrasDoSocio(socio1)) { // Para cada obra dentro da lista devolvida pelo metodo
+            o.print(); // Chamar o metodo print() da classe Obra, para mostrar os seus dados
+        }
+
+    }
+}
+
+=================================================
+CLASSE BIBLIOTECA
+=================================================
+
+package tp1.library;
+
+// Importa a classe ArrayList para poder criar listas dinâmicas (adaptam-se ao número de elementos lá colocados)
+import java.util.ArrayList;
+
+public class Biblioteca {
+
+    // Atributos da biblitoeca
+    private String nome;
+    private String morada;
+
+    // Listas que guardam os objetos do sistema
+    private ArrayList<Livro> livros;
+    private ArrayList<Revista> revistas;
+    private ArrayList<Autor> autores;
+    private ArrayList<Socio> socios;
+    private ArrayList<Funcionario> funcionarios;
+    private ArrayList<Emprestimo> emprestimos;
+
+    // Construtor da classe biblitoeca
+    public Biblioteca(String nome, String morada) {
+        // Inicializa os dados da biblioteca
+        this.nome = nome;
+        this.morada = morada;
+
+        // Inicializa todas as listas VAZIAS
+        livros = new ArrayList<>();
+        revistas = new ArrayList<>();
+        autores = new ArrayList<>();
+        socios = new ArrayList<>();
+        funcionarios = new ArrayList<>();
+        emprestimos = new ArrayList<>();
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getMorada() {
+        return morada;
+    }
+
+    @Override
+    public String toString() {
+        return "Nome da Biblioteca: " + nome + ", Morada: " + morada;
+    }
+
+    // === METODOS PARA ADICIONAR OBJETOS ===
+
+    // adicionar livro
+    public void adicionarLivro(Livro l) {
+        livros.add(l);
+    }
+
+    // adicionar revista
+    public void adicionarRevista(Revista r) {
+        revistas.add(r);
+    }
+
+    public void adicionarAutor(Autor a) {
+        autores.add(a);
+    }
+
+    // adicionar socio
+    public void adicionarSocio(Socio s) {
+        socios.add(s);
+    }
+
+    // adicionar funcionario
+    public void adicionarFuncionario(Funcionario f) {
+        funcionarios.add(f);
+    }
+
+    // adicionar emprestimo
+    public void adicionarEmprestimo(Emprestimo e) {
+        emprestimos.add(e);
+    }
+
+    // === METODOS PARA LISTAR OBJETOS ===
+
+    // listar livros
+    public void listarLivros() {
+        System.out.println("LIVROS: ");
+        for (Livro l : livros) { // percorre a lista de livros
+            l.print(); // chama o metodo print() de cada livro
+        }
+    }
+
+    // listar revistas
+    public void listarRevistas() {
+        System.out.println("REVISTAS: ");
+        for (Revista r : revistas) {
+            r.print();
+        }
+    }
+
+    // listar socios
+    public void listarSocios() {
+
+        for (Socio s : socios) {
+            s.print();
+        }
+    }
+
+    // listar funcionarios
+    public void listarFuncionarios() {
+
+        for (Funcionario f : funcionarios) {
+            f.print();
+        }
+    }
+
+    public void listarAutores() {
+
+        for (Autor a : autores) {
+            a.print();
+        }
+    }
+
+    // === METODOS PARA PROCURAR SOCIOS ===
+
+    // procurar socio pelo numero
+    public Socio procurarSocioNumero(int numero) {
+
+        for (Socio s : socios) { // Para cada socio encontrado na lista de sócios
+
+            if (s.getNumeroSocio() == numero) { // Verifica se o número do socio coincide
+                return s; // Devolve o socio encontrado
+            }
+
+        }
+        return null; // Se não encontrar, não retorna nada
+    }
+
+    // procurar socio pelo NIF
+    public Socio procurarSocioNif(int nif) {
+
+        for (Socio s : socios) {
+
+            if (s.getNif() == nif) {
+                return s;
+            }
+
+        }
+        return null;
+    }
+
+    // === OBRAS REQUISITADAS POR UM SOCIO ===
+    public ArrayList<Obra> obrasDoSocio(Socio socio) {
+
+        // cria uma lista vazia onde serão guardadas as obras encontradas
+        ArrayList<Obra> resultado = new ArrayList<>();
+
+        for (Emprestimo e : emprestimos) { // percorre todos os emprestimos
+
+            if (e.getSocio().equals(socio)) { // verifica se o emprestimo pertence ao socio indicado
+                resultado.add(e.getObra()); // se sim adiciona a obra do emprestimo à lista resultado
+            }
+
+        }
+        return resultado; // devolve a lista de obras requisitadas pelo socio
+    }
+}

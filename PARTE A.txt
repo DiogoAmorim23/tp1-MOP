@@ -1,0 +1,848 @@
+=================================================
+A1 - CATÁLOGO DE LIVROS
+=================================================
+
+package tp1.Revisoes;
+import java.util.Scanner;
+
+public class CatalogoLivros {
+    public static void main(String[] args) {
+
+        Scanner keyboard = new Scanner(System.in);
+        int nlivros = 0;
+
+        // Enquanto o número for menor ou igual a zero
+        while (nlivros <= 0) {
+            System.out.println("Quantos livros pretende inserir no catálogo? (Introduza um número positivo)");
+
+            // Verificação 1 - O utilizador escreveu um número?
+            if (keyboard.hasNextInt()) {
+                nlivros = keyboard.nextInt(); // Se for número, guarda na variável
+
+                // Verificação 2 - O número é zero ou negativo?
+                if (nlivros <= 0) {
+                    System.out.println("Erro: O número deve ser maior que zero.");
+                }
+                // Vai repetir o while, "limpando" a variável com valor inválido
+            } else {
+                // Se o utilizador escreveu letras (não é um número inteiro)
+                System.out.println("Erro: Deve introduzir um número válido.");
+                keyboard.next(); // Limpa o texto errado para não ficar em loop infinito
+            }
+            keyboard.nextLine(); // Limpa o Enter para o proximo nextLine()
+        }
+
+        String[][] livros = new String[nlivros][2]; // Criar lista bidimensional
+
+        // INSERIR OS DADOS
+        for (int i = 0; i < nlivros; i++) {
+
+            String nome = "";
+            while (nome.isEmpty()) {
+                System.out.println("Qual o nome do " + (i + 1) + "º livro?");
+                nome = keyboard.nextLine().trim(); // trim = remove espaços desnecessários
+            }
+            livros[i][0] = nome;
+
+            int ano = -1; // Começa com -1 para garantir que entra no while
+
+            while (ano < 0 || ano > 2026) {
+                System.out.println("Em que ano foi publicado?");
+
+                // VERIFICAR SE É UM NÚMERO INTEIRO
+                if (keyboard.hasNextInt()) {
+                    ano = keyboard.nextInt();
+                    keyboard.nextLine(); // Limpa o enter
+
+                    // VERIFICAR SE O NR ESTA NO INTERVALO CORRETO
+                    if (ano > 2026 || ano < 0) {
+                        System.out.println("Erro. Data inválida, volte a introduzir os dados de forma correta.");
+                    } else {
+                        // Se chegou aqui, o ano é valido
+                        // Guardamos na matriz, convertendo para String
+                        livros[i][1] = String.valueOf(ano);
+                    }
+                } else {
+                    System.out.println("Erro. Deve introduzir um número válido.");
+                    keyboard.next(); // Limpa o "lixo" do teclado
+                    keyboard.nextLine(); // Limpa o enter que sobrou
+                }
+            }
+        }
+
+        // ORDENAR POR ANO
+        bubbleSort(livros);
+
+        // PRINT DO CATÁLOGO ORDENADO
+        System.out.println("\nCatálogo ordenado por ano:");
+        for (int i = 0; i < nlivros; i++) {
+            System.out.println(livros[i][0] + " - " + livros[i][1]);
+        }
+
+        // CÁLCULOS
+        // Como os livros já estão ordenados, basta consultar o primeiro e último elemento:
+        int AnoMaisAntigo = Integer.parseInt(livros[0][1]);
+        int AnoMaisRecente = Integer.parseInt(livros[nlivros - 1][1]);
+
+        int soma = 0;
+        int antesde2000 = 0;
+        int decada2010 = 0;
+
+        System.out.println("\nLivros publicados na década de 2010:");
+        for (int i = 0; i < nlivros; i++) {
+            int ano = Integer.parseInt(livros[i][1]);
+            soma += ano;
+
+            if (ano < 2000) {
+                antesde2000++;
+            }
+
+            if (ano >= 2010 && ano <= 2019) {
+                System.out.println(livros[i][0] + " - " + ano);
+                decada2010++;
+            }
+        }
+        if (decada2010 == 0) {
+            System.out.println("Nenhum");
+        }
+
+        int media = soma / nlivros;
+
+        // RESULTADOS
+        System.out.println("Ano mais antigo: " + AnoMaisAntigo);
+        System.out.println("Ano mais recente: " + AnoMaisRecente);
+        System.out.println("Ano médio de publicação: " + media);
+        System.out.println("Quantidade de livros antes de 2000: " + antesde2000);
+    }
+
+    public static void bubbleSort(String[][] livros) {
+
+        int tamanho = livros.length; // Pega o tamanho da matriz
+
+        for (int i = 0; i < tamanho - 1; i++) {
+            for (int j = 0; j < tamanho - 1 - i; j++) {
+
+                // Converter os anos (string) para int
+                int anoAtual = Integer.parseInt(livros[j][1]);
+                int anoSeguinte = Integer.parseInt(livros[j + 1][1]);
+
+                // Aqui é que está a ordenação
+                if (anoAtual > anoSeguinte) { // Estão fora de ordem
+
+                    // Trocar linhas (título e ano) para trocar o livro de posição
+                    String[] temp = livros[j]; // Guarda o livro numa variável temporária para não se "perder"
+                    livros[j] = livros[j + 1];
+                    livros[j + 1] = temp;
+                }
+            }
+        }
+    }
+}
+
+=================================================
+A2 - GESTÃO DE HORÁRIOS
+=================================================
+
+package tp1.Revisoes;
+import java.util.Scanner;
+
+public class GestaoHorarios {
+    public static void main(String[] args) {
+        Scanner keyboard = new Scanner(System.in);
+
+        int ndisciplinas = 0;
+        while (true) {
+            System.out.println("Quantas disciplinas pretende gerir? (1 a 10)");
+            String input = keyboard.nextLine(); // Lê como string para evitar resíduos no buffer
+
+            try {
+                ndisciplinas = Integer.parseInt(input); // Tenta converter o texto em número
+
+                // Verifica se o número está no intervalo desejado
+                if (ndisciplinas >= 1 && ndisciplinas <= 10) {
+                    break; // Sucesso, sai do loop e guarda o valor
+                } else {
+                    System.out.println("Erro: Por favor, insira um número entre 1 e 10.");
+                }
+            } catch (NumberFormatException e) {
+                // Se o utilizador escreveu texto, espaços ou deixou vazio
+                System.out.println("Erro: Entrada inválida. Escreva um número inteiro.");
+            }
+        }
+
+        String[][] disciplinas = new String[ndisciplinas][4]; // Criar lista bidimensional com 4 linhas
+
+        // INSERIR OS DADOS
+        for (int i = 0; i < ndisciplinas; i++) {
+
+            // Nome
+            boolean invalido = true;
+            while (invalido) {
+                System.out.println("Qual o nome da " + (i + 1) + "º disciplina?");
+                String nome = keyboard.nextLine().trim();
+                if (nome.isEmpty()) {
+                    System.out.println("ERRO: O nome não pode ser vazio.");
+                    continue; // Volta ao início do while
+                }
+                try {
+                    Double.parseDouble(nome); // Tenta converter para numero
+                    System.out.println("ERRO: O nome não pode ser um número.");
+                } catch (NumberFormatException e) {
+                    // Se deu erro na conversão, então é um texto válido
+                    invalido = false;
+                    disciplinas[i][0] = nome;
+                }
+            }
+
+            // Dia
+            invalido = true;
+            while (invalido) {
+                System.out.println("Qual o dia da semana (1=Seg, 2=Ter, 3=Qua, 4=Qui, 5=Sex)?");
+                String diaStr = keyboard.nextLine().trim();
+
+                if (diaStr.matches("\\d+")) { // Metodo para ver se é digito positivo
+                    int dia = Integer.parseInt(diaStr); // Transforma String -> Inteiro
+                    if (dia >= 1 && dia <= 5) {
+                        disciplinas[i][1] = diaStr;
+                        invalido = false;
+                    } else {
+                        System.out.println("ERRO: Dia fora da semana.");
+                    }
+                } else {
+                    System.out.println("ERRO: Dia inválido.");
+                }
+            }
+
+            // Hora de início
+            invalido = true;
+            while (invalido) {
+                System.out.println("Hora de início (8-20): ");
+                String horaStr = keyboard.nextLine();
+
+                if (horaStr.matches("\\d+")) {
+                    int hora = Integer.parseInt(horaStr);
+                    if (hora >= 8 && hora <= 20) {
+                        disciplinas[i][2] = horaStr;
+                        invalido = false;
+                    } else {
+                        System.out.println("ERRO: Hora inválida.");
+                    }
+                } else {
+                    System.out.println("ERRO: Hora inválida.");
+                }
+            }
+
+            // Duração
+            invalido = true;
+            while (invalido) {
+                System.out.println("Duração (1, 2 ou 3 horas):");
+                String durStr = keyboard.nextLine();
+
+                if (durStr.equals("1") || durStr.equals("2") || durStr.equals("3")) {
+                    disciplinas[i][3] = durStr;
+                    invalido = false;
+                } else {
+                    System.out.println("ERRO: Duração inválida.");
+                }
+            }
+        }
+
+        // MENU
+        int opcao = 0;
+        while (opcao != 5) {
+            System.out.println("\nEscolhe uma opção:");
+            System.out.println("1 - Visualizar horário completo");
+            System.out.println("2 - Detetar conflitos");
+            System.out.println("3 - Estatísticas semanais");
+            System.out.println("4 - Pesquisar disciplina");
+            System.out.println("5 - Sair");
+
+            String entrada = keyboard.nextLine().trim();
+
+            try {
+                opcao = Integer.parseInt(entrada); // Tenta converter para numero
+
+                // OPÇÃO 1 - VER HORARIO
+                if (opcao == 1) {
+                    ordenar(disciplinas);
+                    for (int i = 0; i < ndisciplinas; i++) {
+                        System.out.println(disciplinas[i][0] + " | Dia: " + disciplinas[i][1] + " | Hora de início: " + disciplinas[i][2] + " | Duração: " + disciplinas[i][3] + " horas");
+                    }
+                }
+
+                // OPÇÃO 2 - DETETAR CONFLITOS
+                else if (opcao == 2) {
+
+                    for (int i = 0; i < ndisciplinas; i++) {
+                        for (int j = i + 1; j < ndisciplinas; j++) {
+
+                            // Transforma em inteiro
+                            int dia1 = Integer.parseInt(disciplinas[i][1]);
+                            int dia2 = Integer.parseInt(disciplinas[j][1]);
+
+                            // Se as disciplinas forem no mesmo dia
+                            if (dia1 == dia2) {
+
+                                int inicio1 = Integer.parseInt(disciplinas[i][2]);
+                                int fim1 = inicio1 + Integer.parseInt(disciplinas[i][3]); // Hora de início + duração
+
+                                int inicio2 = Integer.parseInt(disciplinas[j][2]);
+                                int fim2 = inicio2 + Integer.parseInt(disciplinas[j][3]); // Hora de início + duração
+
+                                // Primeira aula começa antes da segunda acabar e vice-versa
+                                if (inicio1 < fim2 && inicio2 < fim1) {
+                                    System.out.println("Conflito entre:");
+                                    System.out.println(disciplinas[i][0] + " e " + disciplinas[j][0]);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // OPÇÃO 3 - ESTATISTICAS SEMANAIS
+                else if (opcao == 3) {
+
+                    int[] horasPorDia = new int[6]; // Array que guarda o numero total de horas por dia
+                    int totalHoras = 0;
+
+                    for (int i = 0; i < ndisciplinas; i++) {
+                        int dia = Integer.parseInt(disciplinas[i][1]);
+                        int dur = Integer.parseInt(disciplinas[i][3]);
+
+                        horasPorDia[dia] += dur;
+                        totalHoras += dur;
+                    }
+
+                    int maxDia = 1;
+                    int minDia = 1;
+
+                    for (int i = 2; i <= 5; i++) {
+                        if (horasPorDia[i] > horasPorDia[maxDia]) {
+                            maxDia = i;
+                        }
+                        if (horasPorDia[i] < horasPorDia[minDia]) {
+                            minDia = i;
+                        }
+                    }
+
+                    int media = totalHoras / 5;
+                    System.out.println("Dia com mais horas: " + maxDia);
+                    System.out.println("Dia com menos horas: " + minDia);
+                    System.out.println("Média de horas por dia: " + media);
+                    System.out.println("Total de horas na semana: " + totalHoras);
+                }
+
+                // OPÇÃO 4 - PESQUISAR DISCIPLINA
+                else if (opcao == 4) {
+                    System.out.println("Nome da disciplina a pesquisar: ");
+                    String pesquisa = keyboard.nextLine().trim();
+
+                    for (int i = 0; i < ndisciplinas; i++) {
+                        if (disciplinas[i][0].equalsIgnoreCase(pesquisa)) {
+
+                            System.out.println("Disciplina encontrada:");
+                            System.out.println("Dia: " + disciplinas[i][1]);
+                            System.out.println("Hora: " + disciplinas[i][2] + "h");
+                            System.out.println("Duração: " + disciplinas[i][3] + " horas");
+                        }
+                    }
+                }
+                // SAIR
+                else if (opcao == 5) {
+                    System.out.println("A sair...");
+                } else { // Número que não está no menu
+                    System.out.println("Opção inválida");
+                }
+            } catch (NumberFormatException e) {
+                // CAPTURA TEXTO OU ESPAÇOS VAZIOS
+                System.out.println("Erro: Por favor, digite apenas números (1 a 5).");
+                opcao = 0; // Garante que o loop continua
+            }
+        }
+    }
+
+        // Função que ordena por dia e depois por hora - funciona igual ao BubbleSort
+        public static void ordenar (String[][]disciplinas) {
+
+            int n = disciplinas.length; // Pega o tamanho da lista
+
+            for (int i = 0; i < n - 1; i++) { // Percorre as linhas todas
+                for (int j = 0; j < n - 1 - i; j++) { // Percorre as colunas todas
+
+                    int dia1 = Integer.parseInt(disciplinas[j][1]);
+                    int dia2 = Integer.parseInt(disciplinas[j + 1][1]);
+
+                    int hora1 = Integer.parseInt(disciplinas[j][2]);
+                    int hora2 = Integer.parseInt(disciplinas[j + 1][2]);
+
+                    if (dia1 > dia2 || (dia1 == dia2 && hora1 > hora2)) {
+
+                        // Troca linhas
+                        String[] temp = disciplinas[j]; // Guarda numa variável temporária
+                        disciplinas[j] = disciplinas[j + 1];
+                        disciplinas[j + 1] = temp;
+                    }
+                }
+            }
+        }
+    }
+
+=================================================
+A3 - TRIÂNGULO DE SIERPINSKI
+=================================================
+
+package tp1.Revisoes;
+import java.util.Scanner;
+
+public class Sierpinski {
+
+    public static void main(String[] args) {
+        Scanner keyboard = new Scanner(System.in);
+        int size = 0;
+
+        // Validação do tamanho introduzido
+        while (true) {
+            System.out.println("Insere o tamanho do triângulo (deve ser potência de 2): ");
+            String input = keyboard.nextLine().trim(); // Lê como texto e limpa espaços
+
+            try {
+                size = Integer.parseInt(input); // Tenta converter para número
+
+                // Proteção contra números menores ou iguais a 0
+                if (size <= 0) {
+                    System.out.println("Erro: O número deve ser maior que 0.");
+                    continue;
+                }
+
+                int numero = size;
+                // Lógica para verificar se é potência de 2
+                while (numero > 1 && numero % 2 == 0) {
+                    numero = numero / 2;
+                }
+
+                if (numero == 1) {
+                    break; // É uma potência de 2 válida!
+                } else {
+                    System.out.println("Número inválido! " + size + " não é uma potência de 2 (ex: 2, 4, 8, 16...).");
+                }
+
+            } catch (NumberFormatException e) {
+                // Se o utilizador escreveu "dez", deixou vazio ou usou pontos/vírgulas
+                System.out.println("Erro: Entrada inválida. Por favor, insira um número inteiro.");
+            }
+        }
+
+        // Criar matriz de caracteres
+        // Altura: Size
+        // Largura: 2 * size (para o triângulo não ficar esmagado)
+        char[][] canvas = new char[size][2 * size];
+
+        // Preencher tudo com espaços para "limpar a tela"
+        for (int i = 0; i < size; i++) {
+            for (int j = 0; j < 2 * size; j++) {
+                canvas[i][j] = ' ';
+            }
+        }
+
+        // Chamada inicial da função recursiva
+        drawSierpinski(canvas, 0, 0, size);
+
+        // Exibição do resultado final
+        for (int i = 0; i < size; i++) {
+            for (int j = 0; j < 2 * size; j++) {
+                System.out.print(canvas[i][j]);
+            }
+            System.out.println();
+        }
+    }
+
+    // FUNÇÃO RECURSIVA
+    private static void drawSierpinski(char[][] canvas, int row, int col, int size) {
+
+        // Caso base - Se o tamanho for 1, já não dá para dividir mais
+        if (size == 1) {
+            canvas[row][col] = '*';
+            return;
+        }
+
+        int half = size / 2; // Calcula metade o tamanho atual
+
+        // Se o tamanho for maior q 1 a função chama-se a si própria 3x para desenhar 3 triangulos menores
+        // Desenha o mini-triângulo do topo (centrado)
+        drawSierpinski(canvas, row, col + half, half);
+
+        // Desenha o mini-triângulo inferior esquerdo
+        drawSierpinski(canvas, row + half, col, half);
+
+        // Desenha o mini-triângulo inferior direito
+        drawSierpinski(canvas, row + half, col + size, half);
+    }
+}
+
+=================================================
+A4 - ASCII ART GALLERY
+=================================================
+
+package tp1.Revisoes;
+
+import java.util.Scanner;
+import java.io.File; // Permite trabalhar com ficheiros
+import java.io.FileNotFoundException; // Para tratar o caso em que nenhum ficheiro é encontrado, sem isto o código não compila
+import java.awt.Toolkit; // Para aceder ao clipboard do pc
+import java.awt.datatransfer.StringSelection; // Permite transferir uma string
+
+public class AsciiArtGallery {
+
+    public static void main(String[] args) throws FileNotFoundException {
+
+        Scanner keyboard = new Scanner(System.in);
+        File pasta = null;
+        boolean pastaValida = false;
+
+        // Ciclo incial: Só avança quando o caminho for valido
+        while (!pastaValida) {
+            System.out.println("Introduz o caminho da pasta:");
+            String caminho = keyboard.nextLine();
+            pasta = new File(caminho); // Cria um objeto que representa a pasta
+
+            // Verifica se o caminho existe E se é uma pasta
+            if (pasta.exists() && pasta.isDirectory()) {
+                pastaValida = true;
+            } else {
+                System.out.println("Caminho inválido ou pasta não encontrada.");
+            }
+        }
+
+        int opcao = 0;
+        while (opcao != 6) {
+
+            File[] ficheiros = pasta.listFiles(); // Metodo para obter todos os ficheiros da pasta
+
+            if (ficheiros == null) {
+                System.out.println("Pasta não encontrada.");
+                return; // Termina aqui o while
+            }
+
+            // Criar lista para guardar os ficheiros .txt
+            File[] listaTxt = new File[ficheiros.length];
+            int totalTxt = 0;
+
+            for (int i = 0; i < ficheiros.length; i++) { // Percorre todos os ficheiros da pasta e guarda só os .txt
+                if (ficheiros[i].isFile() && ficheiros[i].getName().toLowerCase().endsWith(".txt")) {
+
+                    listaTxt[totalTxt] = ficheiros[i];
+                    totalTxt++;
+                }
+            }
+
+            System.out.println("\nEscolhe uma opção:");
+            System.out.println("1 - Listar ficheiros");
+            System.out.println("2 - Visualizar arte");
+            System.out.println("3 - Copiar para clipboard");
+            System.out.println("4 - Apagar ficheiro");
+            System.out.println("5 - Pesquisar por palavra");
+            System.out.println("6 - Sair");
+
+            opcao = keyboard.nextInt();
+            keyboard.nextLine(); // limpar ENTER
+
+            // OPÇÃO 1 - LISTAR FICHEIROS
+            if (opcao == 1) {
+
+                if (totalTxt == 0) {
+                    System.out.println("Não existem ficheiros .txt.");
+                } else {
+                    for (int i = 0; i < totalTxt; i++) {
+                        String nome = listaTxt[i].getName();
+                        nome = nome.substring(0, nome.length() - 4); // Remove os ultimos 4 caracteres
+                        System.out.println((i + 1) + " - " + nome);
+                    }
+                }
+            }
+
+            // OPÇÃO 2 - ABRIR FICHEIRO E MOSTRAR CONTEÚDO
+            else if (opcao == 2) {
+
+                if (totalTxt == 0) {
+                    System.out.println("Não existem ficheiros disponíveis.");
+                } else {
+                    System.out.println("Escolha o número do ficheiro:");
+                    int escolha = keyboard.nextInt();
+                    keyboard.nextLine();
+
+                    if (escolha >= 1 && escolha <= totalTxt) {
+
+                        Scanner leitor = new Scanner(listaTxt[escolha - 1]);
+
+                        System.out.println("\nConteúdo:\n");
+
+                        while (leitor.hasNextLine()) {
+                            System.out.println(leitor.nextLine());
+                        }
+
+                        leitor.close();
+
+                    } else {
+                        System.out.println("Número inválido.");
+                    }
+                }
+            }
+
+            // OPÇÃO 3 - COPIAR CONTEUDO
+            else if (opcao == 3) {
+
+                if (totalTxt == 0) {
+                    System.out.println("Não existem ficheiros disponíveis.");
+                } else {
+                    System.out.println("Escolhe o número do ficheiro a copiar:");
+                    int escolha = keyboard.nextInt();
+                    keyboard.nextLine();
+
+                    if (escolha >= 1 && escolha <= totalTxt) {
+
+                        Scanner leitor = new Scanner(listaTxt[escolha - 1]);
+                        String conteudo = "";
+
+                        while (leitor.hasNextLine()) {
+                            conteudo += leitor.nextLine() + "\n";
+                        }
+
+                        leitor.close();
+
+                        StringSelection texto = new StringSelection(conteudo);
+                        Toolkit.getDefaultToolkit()
+                                .getSystemClipboard()
+                                .setContents(texto, null);
+
+                        System.out.println("Conteúdo copiado para o clipboard!");
+
+                    } else {
+                        System.out.println("Número inválido.");
+                    }
+                }
+            }
+
+            // OPÇÃO 4 - APAGAR FICHEIRO
+            else if (opcao == 4) {
+
+                if (totalTxt == 0) {
+                    System.out.println("Não existem ficheiros disponíveis.");
+                } else {
+                    System.out.println("Número do ficheiro a apagar:");
+                    int escolha = keyboard.nextInt();
+                    keyboard.nextLine();
+
+                    if (escolha >= 1 && escolha <= totalTxt) {
+
+                        System.out.println("Confirmar eliminação? (S/N)");
+                        String resposta = keyboard.nextLine().toUpperCase(); // UpperCase é usado para ler letras min e maius igual
+
+                        if (resposta.equals("S")) {
+
+                            if (listaTxt[escolha - 1].delete()) {
+                                System.out.println("Ficheiro apagado com sucesso.");
+                            } else {
+                                System.out.println("Não foi possível apagar.");
+                            }
+
+                        } else {
+                            System.out.println("Operação cancelada.");
+                        }
+
+                    } else {
+                        System.out.println("Número inválido.");
+                    }
+                }
+            }
+
+            // OPÇÃO 5 - PESQUISAR
+            else if (opcao == 5) {
+
+                System.out.println("Introduz a palavra-chave:");
+                String palavra = keyboard.nextLine().toLowerCase();
+
+                boolean encontrou = false;
+
+                for (int i = 0; i < totalTxt; i++) {
+
+                    Scanner leitor = new Scanner(listaTxt[i]);
+
+                    while (leitor.hasNextLine()) {
+
+                        String linha = leitor.nextLine().toLowerCase();
+
+                        if (linha.contains(palavra)) {
+
+                            String nome = listaTxt[i].getName();
+                            nome = nome.substring(0, nome.length() - 4);
+
+                            System.out.println("Encontrado em: " + nome);
+                            encontrou = true;
+                            break;
+                        }
+                    }
+
+                    leitor.close();
+                }
+
+                if (!encontrou) {
+                    System.out.println("Nenhum ficheiro contém essa palavra.");
+                }
+            }
+
+            else if (opcao == 6) {
+                System.out.println("A sair...");
+            }
+
+            else {
+                System.out.println("Opção inválida.");
+            }
+        }
+
+        keyboard.close();
+    }
+}
+
+=================================================
+A5 - ANALISADOR DE TEXTO
+=================================================
+
+package tp1.Revisoes;
+
+import java.util.Scanner;
+import java.io.File;
+import java.io.FileWriter; // Escrever em ficheiros
+import java.io.IOException; // Tratamento de exceções
+
+public class AnalisadorTexto {
+
+    public static void main(String[] args) throws IOException {
+
+        Scanner keyboard = new Scanner(System.in);
+        File ficheiro = null;
+        boolean ficheiroValido = false;
+
+        // Ciclo incial: Só avança quando o caminho for valido
+        while (!ficheiroValido) {
+            System.out.println("Introduz o caminho do ficheiro de texto:");
+            String caminho = keyboard.nextLine();
+            ficheiro = new File(caminho); // Cria um objeto que representa o ficheiro
+
+            // Verifica se o caminho existe E se não é uma pasta
+            if (ficheiro.exists() && ficheiro.isFile()) {
+                ficheiroValido = true;
+            } else {
+                System.out.println("Caminho inválido ou ficheiro não encontrado.");
+            }
+        }
+
+        Scanner leitor = new Scanner(ficheiro);
+
+        int[] frequencia = new int[26]; // Lista de A-Z
+        int totalLetras = 0;
+
+        // ===== LER FICHEIRO =====
+        while (leitor.hasNextLine()) {
+
+            String linha = leitor.nextLine().toUpperCase(); // Guarda a linha e mete tudo em maiusculas
+
+            for (int i = 0; i < linha.length(); i++) {
+
+                char c = linha.charAt(i); // Guarda o caractere na posição i da string "linha"
+
+                if (c >= 'A' && c <= 'Z') { // Se estiver entre A e Z
+
+                    int indice = c - 'A';
+
+                    frequencia[indice]++;
+                    totalLetras++;
+                }
+            }
+        }
+
+        leitor.close();
+
+        if (totalLetras == 0) {
+            System.out.println("O ficheiro não contém letras.");
+            return;
+        }
+
+        // ===== LETRA MAIS FREQUENTE =====
+        int max = frequencia[0];
+        int indiceMax = 0;
+
+        for (int i = 1; i < 26; i++) {
+            if (frequencia[i] > max) {
+                max = frequencia[i];
+                indiceMax = i;
+            }
+        }
+
+        // ===== LETRA MENOS FREQUENTE (sem zeros) =====
+        int min = Integer.MAX_VALUE; // Coloca um número muito alto para não haver igual
+        int indiceMin = -1;
+
+        for (int i = 0; i < 26; i++) {
+
+            if (frequencia[i] > 0 && frequencia[i] < min) {
+                min = frequencia[i];
+                indiceMin = i;
+            }
+        }
+
+        // ===== CONTAR VOGAIS =====
+        int vogais = frequencia[0] + // A
+                        frequencia[4] + // E
+                        frequencia[8] + // I
+                        frequencia[14] + // O
+                        frequencia[20]; // U
+
+        double percentVogais = (vogais * 100.0) / totalLetras;
+
+        // ===== ESTATÍSTICAS =====
+        System.out.println("\nTotal de letras: " + totalLetras);
+
+        System.out.println("Letra mais frequente: " + (char) ('A' + indiceMax) + " (" + max + " ocorrências)");
+
+        System.out.println("Letra menos frequente: " + (char) ('A' + indiceMin) + " (" + min + " ocorrências)");
+
+        System.out.println("Percentagem de vogais: " + percentVogais + "%");
+
+        // ===== HISTOGRAMA =====
+        System.out.println("\nHistograma:\n");
+
+        for (int i = 0; i < 26; i++) { // Percorre todas as 26 letras do alfabeto
+
+            double percentagem = (frequencia[i] * 100.0) / totalLetras;
+
+            // Converte a percentagem em nº de estrelas - cada estrela representa 2% por isso divide-se por 2
+            int estrelas = (int) (percentagem / 2);
+
+            // Mostra a letra correspondente ao índice i
+            System.out.print((char) ('A' + i) + ": ");
+
+            for (int j = 0; j < estrelas; j++) { // Imprime as estrelas do histograma
+                System.out.print("*");
+            }
+
+            System.out.println(" (" + frequencia[i] + " ocorrências, " + percentagem + "%)");
+        }
+
+        // ===== CRIAR CSV =====
+        FileWriter myWriter = new FileWriter("histograma.csv"); // Cria o ficheiro
+
+        myWriter.write("Letra,Frequencia,Percentagem\n"); // Escreve isto na primeira linha muda com \n
+
+        for (int i = 0; i < 26; i++) {
+            double percentagem = (frequencia[i] * 100.0) / totalLetras;
+
+            myWriter.write((char) ('A' + i) + "," + frequencia[i] + "," + percentagem + "\n");
+        }
+
+        myWriter.close(); // Tem que se fechar manualmente
+
+        System.out.println("\nFicheiro histograma.csv criado com sucesso.");
+
+        keyboard.close();
+    }
+}

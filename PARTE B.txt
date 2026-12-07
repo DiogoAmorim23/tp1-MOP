@@ -1,0 +1,424 @@
+=================================================
+CLASSE AUTOR
+=================================================
+
+package tp1.library;
+
+public class Autor extends Pessoa { // A classe Autor herda tudo o que a classe Pessoa tem
+
+    // Atributo específico aos autores
+    private String nacionalidade;
+
+    // Construtor da classe
+    public Autor(String nome, String dataNascimento, String nacionalidade) {
+        super(nome, dataNascimento); // Pede à classe-mãe (Pessoa) estes dados
+        this.nacionalidade = nacionalidade;
+    }
+
+    // Metodo GET
+    public String getNacionalidade() {
+        return nacionalidade; // Se alguém chamar, retorna a nacionalidade
+    }
+
+    // Metodo para transformar objeto em String
+    @Override
+    public String toString() {
+        return super.toString() + ", Nacionalidade: " + nacionalidade;
+    }
+
+    // Metodo para verificar se dois autores são iguais
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Autor)) // Verifica se o objeto não pertence à classe Autor
+            return false;
+
+        Autor a = (Autor) o; // Transforma o objeto genérico Object em Autor, para poder aceder aos metodos
+        return this.getNome().equals(a.getNome()); // Compara os nomes, função da classe-mãe Pessoa
+    }
+}
+
+=================================================
+CLASSE EMPRESTIMO
+=================================================
+
+package tp1.library;
+
+public class Emprestimo {
+
+    private Socio socio;
+    private Obra obra;
+    private String dataEmprestimo;
+    private String dataDevolucao;
+
+    public Emprestimo(Socio socio, Obra obra, String dataEmprestimo, String dataDevolucao) {
+        this.socio = socio;
+        this.obra = obra;
+        this.dataEmprestimo = dataEmprestimo;
+        this.dataDevolucao = dataDevolucao;
+    }
+
+    public Socio getSocio() {
+        return socio;
+    }
+
+    public Obra getObra() {
+        return obra;
+    }
+
+    public String getDataEmprestimo() {
+        return dataEmprestimo;
+    }
+
+    public String getDataDevolucao() {
+        return dataDevolucao;
+    }
+
+    @Override
+    public String toString() {
+        return "Emprestimo -> Socio: " + socio.getNome() + ", Obra: " + obra.getTitulo() + ", Data de empréstimo: " + dataEmprestimo + ", Data de devolução: " + dataDevolucao;
+    }
+
+    public void print() {
+        System.out.println(this.toString());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Emprestimo)) return false;
+
+        Emprestimo e = (Emprestimo) o;
+        return socio.equals(e.socio) && obra.equals(e.obra);
+    }
+}
+
+=================================================
+CLASSE FUNCIONARIO
+=================================================
+
+package tp1.library;
+
+public class Funcionario extends Pessoa {
+
+    // Atributo específico aos funcionários
+    private int numeroFuncionario;
+    private String seccao;
+
+    public Funcionario(String nome, String dataNascimento, int numeroFuncionario, String seccao) {
+        super(nome, dataNascimento); // Pede à classe-mãe (Pessoa) estes dados
+        this.numeroFuncionario = numeroFuncionario;
+        this.seccao = seccao;
+    }
+
+    public int getNumeroFuncionario() {
+        return numeroFuncionario;
+    }
+
+    public String getSeccao() {
+        return seccao;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + ", Numero de Funcionário: " + numeroFuncionario + ", Secção: " + seccao;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Funcionario)) return false;
+
+        Funcionario f = (Funcionario) o;
+        return numeroFuncionario == f.numeroFuncionario; // Se for igual = true, diferente = false
+    }
+}
+
+=================================================
+CLASSE LIVRO
+=================================================
+
+package tp1.library;
+
+public class Livro extends Obra {
+
+    // Atributos
+    private String isbn;
+    private String editora;
+
+    // Construtor da classe
+    public Livro(String titulo, int ano, Autor autor, String isbn, String editora) {
+        super(titulo, ano, autor); // Pede à classe-mãe (Obra) estes dados
+        this.isbn = isbn;
+        this.editora = editora;
+    }
+
+    // Métodos GET
+    public String getIsbn() {
+        return isbn;
+    }
+
+    public String getEditora() {
+        return editora;
+    }
+
+    @Override // Substituir algo da subclasse para a classe
+    public String toString() {
+        return super.toString() + ", ISBN: " + isbn + ", Editora: " + editora;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Livro)) // Verifica se o objeto pertence à classe Livro
+            return false;
+
+        Livro l = (Livro)o;
+        return isbn.equals(l.isbn); // Se o número do isbn foi igual, retorna true, se não false
+    }
+}
+
+=================================================
+CLASSE OBRA
+=================================================
+
+package tp1.library;
+
+public class Obra {
+
+    // Atributos da classe
+    private String titulo;
+    private int ano;
+    private Autor autor;
+
+    // Construtor da classe
+    public Obra(String titulo, int ano, Autor autor) {
+        this.titulo = titulo;
+        this.ano = ano;
+        this.autor = autor;
+    }
+
+    // Métodos GET
+    public String getTitulo() {
+        return titulo; // Se alguém chamar, retorna o título da obra
+    }
+
+    public int getAno() {
+        return ano; // Retorna o ano da obra
+    }
+
+    public Autor getAutor() {
+        return autor; // Retorna o objeto Autor associado à obra
+    }
+
+    // Metodo que transforma o objeto numa String
+    @Override
+    public String toString() {
+        return "Titulo: " + titulo + ", Ano de publicação: " + ano + ", Autor: " + autor.getNome();
+    }
+
+    // Metodo para imprimir a obra no ecrã
+    public void print() {
+        System.out.println(this.toString()); // Chama o metodo toString() e imprime o resultado no ecrã
+    }
+
+    // Metodo para verificar se duas obras são iguais
+    @Override // Esta subclasse pode substituir informação da TesteBiblioteca
+    public boolean equals(Object o) {
+        if (!(o instanceof Obra)) // Se o objeto NÃO pertencer à classe Obra, dá logo falso, é outra coisa dif
+            return false;
+
+        // Se pertencer:
+        Obra ob = (Obra) o; // Cria uma variável ob da classe Obra
+        return titulo.equals(ob.titulo); // Compara com outro objeto com que está a comparar, se for igual = true, se não = false
+    }
+}
+
+=================================================
+CLASSE PESSOA
+=================================================
+
+package tp1.library;
+
+public class Pessoa {
+
+    // Atributos gerais a todas as pessoas
+    private String nome;
+    private String dataNascimento;
+
+    // Construtor da classe
+    public Pessoa(String nome, String dataNascimento) {
+        this.nome = nome;
+        this.dataNascimento = dataNascimento;
+    }
+
+    // Metodos GET - Como são privados, o acesso aos seus valores é feito através de métodos acessores
+    public String getNome() {
+        return nome; // Se alguém chamar, retorna o nome
+    }
+
+    public String getDataNascimento() {
+        return dataNascimento; // Retorna a data de nascimento da pessoa
+    }
+
+    // Metodo que transforma o objeto numa String
+    @Override
+    public String toString() {
+        return "Nome: " + nome + ", Data de Nascimento: " + dataNascimento;
+    }
+
+    // Metodo para imprimir os dados da pessoa no ecrã
+    public void print() {
+        System.out.println(this.toString());
+    }
+
+    // Metodo para verificar se duas pessoas são iguais
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (!(o instanceof Pessoa)) // Se o objeto não pertencer à classe Pessoa
+            return false;
+
+        Pessoa p = (Pessoa) o; // Transforma o objeto genérico Object em Pessoa, para poder aceder aos metodos
+        return nome.equals(p.nome); // Compara se são iguais
+    }
+}
+
+=================================================
+CLASSE REVISTA
+=================================================
+
+package tp1.library;
+
+public class Revista extends Obra {
+
+    private int numero;
+    private String edicao;
+    private String issn;
+
+    public Revista(String titulo, int ano, Autor autor, int numero, String edicao, String issn) {
+        super(titulo, ano, autor); // Pede à classe-mãe (Obra) estes dados
+        this.numero = numero;
+        this.edicao = edicao;
+        this.issn = issn;
+    }
+
+    public int getNumero() {
+        return numero;
+    }
+
+    public String getEdicao() {
+        return edicao;
+    }
+
+    public String getISSN() {
+        return issn;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + ", Numero: " + numero + ", Edição: " + edicao + ", ISSN: " + issn;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Revista)) // Verifica se o objeto pertence à classe Revista
+            return false;
+
+        Revista r = (Revista)o;
+        return issn.equals(r.issn); // Se o número do issn foi igual, retorna true, se não false
+    }
+}
+
+=================================================
+CLASSE SOCIO
+=================================================
+
+package tp1.library;
+
+public class Socio extends Pessoa {
+
+    // Atributos específicos ao Sócio
+    private int numeroSocio;
+    private int nif;
+    private String ativo;
+
+    // Construtor da classe
+    public Socio(String nome, String dataNascimento, int numeroSocio, int nif, String ativo) {
+        super(nome, dataNascimento); // Pede à classe-mãe (Pessoa) estes dados
+        this.numeroSocio = numeroSocio;
+        this.nif = nif;
+        this.ativo = ativo;
+    }
+
+    // Métodos GET
+    public int getNumeroSocio() {
+        return numeroSocio;
+    }
+
+    public int getNif() {
+        return nif;
+    }
+
+    public String getAtivo() {
+        return ativo;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + ", Número de Sócio: " + numeroSocio + ", NIF: " + nif + ", Ativo: " + ativo;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Socio)) return false;
+
+        Socio s = (Socio) o;
+        return numeroSocio == s.numeroSocio;
+    }
+}
+
+=================================================
+CLASSE TESTEBIBLIOTECA
+=================================================
+
+package tp1.library;
+
+public class TesteBiblioteca {
+
+    public static void main(String[] args) {
+        // Instanciar (criar objetos a partir do modelo da classe) autores
+        Autor autor_livro = new Autor("Jose Saramago", "1922", "Portuguesa");
+        Autor autor_revista = new Autor("Gonçalo Pereira", "1986", "Brasileira");
+
+        // Instanciar livros
+        Livro livro1 = new Livro("Ensaio sobre a Cegueira", 1995, autor_livro, "123456789", "Caminho");
+
+        // Instanciar revistas
+        Revista revista1 = new Revista("National Geographic", 2023, autor_revista, 120, "Março de 2024", "0027-9358");
+
+        // Instanciar socios
+        Socio socio1 = new Socio("Bruna Amorim", "2007", 2305, 123456789, "True");
+
+        // Instanciar funcionários
+        Funcionario fun1 = new Funcionario("Carlos Costa", "1980", 10, "Ação e aventura");
+
+        // Instanciar empréstimos
+        Emprestimo emp1 = new Emprestimo(socio1, livro1, "01-03-2026", "15-03-2026");
+
+        // Apresentar na consola as instâncias
+        System.out.println("=== OBRAS ===");
+        System.out.println(livro1);
+        System.out.println(revista1);
+
+        System.out.println("\n=== AUTORES ===");
+        System.out.println(autor_livro);
+        System.out.println(autor_revista);
+
+        System.out.println("\n=== FUNCIONÁRIOS ===");
+        System.out.println(fun1);
+
+        System.out.println("\n=== SOCIOS ===");
+        System.out.println(socio1);
+
+        System.out.println("\n=== OBRAS REQUISITADAS ===");
+        System.out.println(emp1);
+    }
+}
